@@ -744,10 +744,18 @@ def send_to_telegram(message, media=None):
 
 
 def send_to_bale(message, media=None):
+    """BALE_CHAT_ID می‌تواند چند مقصد باشد (با کاما): آیدی عددی چت، یا @نام‌کانال."""
     if not BALE_BOT_TOKEN or not BALE_CHAT_ID:
         return False
-    chat_id = int(BALE_CHAT_ID) if BALE_CHAT_ID.lstrip("-").isdigit() else BALE_CHAT_ID
-    return _send("بله", f"https://tapi.bale.ai/bot{BALE_BOT_TOKEN}", chat_id, message, media)
+    base = f"https://tapi.bale.ai/bot{BALE_BOT_TOKEN}"
+    ok = False
+    for raw in re.split(r"[,\s]+", BALE_CHAT_ID.strip()):
+        if not raw:
+            continue
+        chat_id = int(raw) if raw.lstrip("-").isdigit() else raw
+        if _send(f"بله ({raw})", base, chat_id, message, media):
+            ok = True
+    return ok
 
 
 # ---------- یک دور کار ----------
