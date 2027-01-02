@@ -29,7 +29,8 @@ if not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID or not GROQ_API_KEY:
 # اول مدل قوی‌تر، اگر سهمیه‌اش تمام شد مدل بعدی
 MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"]
 
-CHANNEL_TAG = "@newsberoza"   # آیدی کانال؛ ته هر پیام با یک خط فاصله
+CHANNEL_TAG_TELEGRAM = "@newsberoza"   # آیدی کانال تلگرام؛ ته پیام تلگرام
+CHANNEL_TAG_BALE = "@Akbarberoz"       # آیدی کانال بله؛ ته پیام بله
 DB_FILE = "sent_articles.json"       # شناسه‌ی خبرهای ارسال‌شده (هرگز پاک نمی‌شود)
 ARCHIVE_FILE = "news_archive.jsonl"  # بایگانی کامل: منبع + متن اصلی + متن منتشرشده
 GLOSSARY_FILE = "glossary.json"      # واژه‌نامه، قوانین نگارش و نمونه‌ها (RAG)
@@ -816,11 +817,12 @@ def run_once():
             sent_list.append(item["id"])
             save_sent(sent_list)
             continue
-        final = f"{text}\n\n{CHANNEL_TAG}"   # یک خط فاصله و آیدی کانال
+        final_tg = f"{text}\n\n{CHANNEL_TAG_TELEGRAM}"   # یک خط فاصله و آیدی کانال
+        final_bale = f"{text}\n\n{CHANNEL_TAG_BALE}"
         media, media_url = get_media(item)
         kind = media[0] if media else ""
-        tg_ok = send_to_telegram(final, media)
-        bale_ok = send_to_bale(final, media)
+        tg_ok = send_to_telegram(final_tg, media)
+        bale_ok = send_to_bale(final_bale, media)
         if tg_ok or bale_ok:
             label = {"photo": "عکس", "video": "ویدئو"}.get(kind, "بدون رسانه")
             print(f"✅ ارسال شد. (تلگرام: {tg_ok} | بله: {bale_ok} | {label})")
